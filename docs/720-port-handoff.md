@@ -283,8 +283,9 @@ makes it a test oracle for the new engine (on your own machine only, since it ne
 1. Build it (MSYS2 UCRT64 on Windows):
    `export PATH=/c/msys64/ucrt64/bin:$PATH; cmake -S port -B port/build -G Ninja; cmake --build port/build`.
 2. Write an input script: one event per line, `FRAME WHAT VALUE`, with WHAT = `coin1`, `b1`
-   (Kick), `b2` (Jump), `aim` (target angle in counts, 36 = up, or `none`), `spin` (counts to
-   turn gradually), `png NAME` (screenshot). A game has to be started first, for example:
+   (Kick), `b2` (Jump), `aim` (target angle for the simulated spinner in degrees, 0 = up,
+   90 = right, or `none`), `spin` (counts to turn gradually), `png NAME` (screenshot). A game has
+   to be started first, for example:
 
    ```
    100 coin1 1
@@ -294,8 +295,13 @@ makes it a test oracle for the new engine (on your own machine only, since it ne
    ```
 
    (Kick starts a one-player game.) The experience-level screen follows, where the skater
-   already rolls, then the town. Use `png` screenshots to find the frame where play starts and
-   script the test moves from there.
+   already rolls, then the town (play starts around frame 1100). Use `png` screenshots to find
+   the frame where play starts and script the test moves from there.
+
+   The game only learns where "up" is when the spinner passes its centre sensor while turning
+   slowly, so `aim` alone may leave the directions shifted. For exact directions, set the
+   game's stick angle every frame instead: `--poke F:01C6:0024` for each frame F of the move
+   (0x01C6 = angle 0-143, 36 = up, 0 = right; the facing 0x01F8 then becomes 4 = up).
 3. Run headless from the repository root (it reads the ROMs from `Game/`):
    `port/build/render720native --frames N --script FILE --ram-dump OUT.bin`
    (plus `--poke FRAME:ADDR:VALUE` to set RAM, e.g. equipment). Each frame of the dump is the
